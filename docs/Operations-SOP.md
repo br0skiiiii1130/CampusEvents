@@ -74,7 +74,8 @@ A failing test stops the job before the Release artifact is published.
 | Migration artifacts | `artifacts/cems-idempotent.sql` (4 migrations, ending `20261208045009_EnforceCategoryNameUniqueness`) and the `cems-migrate` bundle. Generated locally; digests are recorded at release time by `New-MigrationArtifacts.ps1`. |
 | CI run URL / Release ZIP SHA-256 | First CI run: https://github.com/br0skiiiii1130/CampusEvents/actions/runs/47999053376 (commit `f3c2b16`, success). The SHA-256 is in that run's job summary. Copy it here for the release you deploy. |
 | Deploy run URL / live URL | **Pending:** Azure resources not yet created (human step) |
-| Schema version on Azure SQL | **Pending** |
+| Azure resources (2026-12-08) | Resource group `rg-cems-nico`. Web App `nicos-cems`: Windows, **Free F1**, **West US**. Azure SQL `cemsdb`: free offer (auto-pause), **France Central**. The regions differ because the Azure for Students policy allows only westus, francecentral, canadacentral, brazilsouth and northcentralus; SQL server creation was refused in the US/Canada regions, and F1 quota was 0 in France Central. Expect about 100 ms of extra latency per query. The app has a randomized "secure unique default hostname", so the deploy smoke test uses the URL reported by `webapps-deploy`. |
+| Schema version on Azure SQL | 2026-12-08: 4 rows in `__EFMigrationsHistory`, ending `20261208045009_EnforceCategoryNameUniqueness`. Applied by the SQL admin through the portal Query editor. `cems_runtime` created with `db_datareader` and `db_datawriter` only. |
 | Go / no-go | **NO-GO** until checklist steps 1–7 are complete and the go/no-go list above is ticked |
 
 ### Release order (hybrid)
