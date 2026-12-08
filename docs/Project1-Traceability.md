@@ -88,3 +88,17 @@ Source of requirements: `docs/lessons/Lesson 00 - Project 1 - Campus Events Mana
 | BR-EVT-008 | Locked DeleteConfirmed refuses Drafts with registrations | `DraftDelete_WithRegistration_IsRefused` passed | VERIFIED | |
 | BR-REG-001 / FR-ACC-006 | `[Authorize]` RegistrationsController + antiforgery | `Register_RequiresAuthenticationAndAntiforgery` passed | VERIFIED | |
 | Test run | 74 / 74 passed | `dotnet test` | — | |
+
+## Lesson 8 — Organizer oversight and Administrator workflows (observed 2026-12-08)
+
+| Requirement / Reference | Implementation / Artifact | Verification / Evidence | Status | Notes |
+| --- | --- | --- | --- | --- |
+| UC-006 / FR-REG-009 / FR-REG-010 | `EventsController.Registrations` (Organizer AND (owner OR Administrator)) | `OrganizerOversight_OwnerForeignAndDualRoleScopesAreEnforced`, `RegistrationLinks_ReflectIndependentRolesAndOwnerScope` passed | VERIFIED | |
+| UC-007 / FR-ADM-001 / BR-AUT-003 | Class-level `[Authorize(Roles = Administrator)]` on Admin controllers | `AdminRoutes_RequireAdministrator` (4) passed | VERIFIED | |
+| FR-ADM-002 | `AdminUsersController` grant/remove Organizer only | `OrganizerRole_GrantAndRemoveChangeMembershipOnly` passed | VERIFIED | |
+| UC-008 / FR-ADM-003 (CR-005) | `AdminController.Events`, `AdminEventsViewModel`, 10/25/50 bounded pages, 400 on invalid size | `AdminEvents_EmptyAndFirstPageBoundaries_AreExplicit` (0/1/10/11), `AdminEvents_PaginatesAcrossAllOwnersAndStatuses_WithStablePageState` (57 Events) passed | VERIFIED | |
+| FR-ADM-004 | `AdminController.CancelEvent` retains OrganizerId and page state | `AdminCancel_FuturePublishedOtherOwnersEvent_RetainsOrganizerId`, `AdminCancel_RejectsInvalidStateAndTime` (4), `AdminCancel_MissingAntiforgeryTokenIsRejected` passed | VERIFIED | |
+| FR-ADM-005 / FR-ADM-006 / BR-CAT-001 | `AdminCategoriesController`, CI collation + unique index (`EnforceCategoryNameUniqueness`) | `Categories_CaseVariantNamesConflict`, `CategoryDatabase_UniqueIndexRejectsCaseVariants` passed | VERIFIED | Preflight duplicate queries returned 0 rows |
+| FR-ADM-007 / BR-CAT-002 | Delete guard + FK 547 handling | `CategoryDelete_ReferencedRefusedAndUnusedSucceeds` passed | VERIFIED | |
+| NFR-USA-001 | Role-aware navigation | Rendered-link test | VERIFIED | |
+| Test run | 95 / 95 passed | `dotnet test` | — | |
