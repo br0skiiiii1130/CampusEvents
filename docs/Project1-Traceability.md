@@ -47,3 +47,14 @@ Source of requirements: `docs/lessons/Lesson 00 - Project 1 - Campus Events Mana
 | NFR-SEC-004 | Seed credentials in User Secrets only | `git grep` shows no passwords | VERIFIED | |
 | Migration safety | `AddIdentityAuthentication` | Events `Id/OrganizerId` identical before/after update; `seed-organizer-001` retained with Organizer role | VERIFIED | |
 | Test run | 30 / 30 passed | `dotnet test` | — | |
+
+## Lesson 5 — Organizer forms, validation, ownership (observed 2026-12-08)
+
+| Requirement / Reference | Implementation / Artifact | Verification / Evidence | Status | Notes |
+| --- | --- | --- | --- | --- |
+| UC-005 / FR-EVT-001 / FR-EVT-002 | `EventsController.Create` (server sets OrganizerId, Draft, CreatedAt) | R2 valid create passed | VERIFIED | |
+| FR-EVT-003 / FR-EVT-004 / BR-EVT-001 / 003 / 004 | `EventInputModel`, `ValidateCategoryAsync` | R3 invalid create (5 cases) passed | VERIFIED | |
+| FR-EVT-005 | `EventsController.Manage` | R1 passed | VERIFIED | |
+| FR-EVT-006 / BR-AUT-002 | Owner + Draft lookup on Edit GET/POST | R4 (3 cases), R5 passed | PARTIAL | Published edit added in Lesson 6 |
+| NFR-USA-002 / NFR-ACC-001 | Labeled form controls, ModelState redisplay | R3/R5 redisplay assertions | IMPLEMENTED—UNVERIFIED | Browser check pending |
+| Test run | 41 / 41 passed | `dotnet test` | — | Two Lesson 3 controller tests omitted by the Lesson 5 listing were restored |
