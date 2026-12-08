@@ -37,3 +37,21 @@ Open the URL printed by the application and select Events.
 ## Current scope
 
 The application serves Home, Privacy, and Events pages through MVC, with shared navigation, project-owned CSS, and a controller-provided event title. It also includes an xUnit test project.
+
+## Database (Lesson 2+)
+
+CEMS uses SQL Server through EF Core. The connection string is **not** committed; set it with User Secrets:
+
+```cmd
+dotnet tool restore
+dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=(localdb)\MSSQLLocalDB;Database=CampusEventsDb;Trusted_Connection=True" --project src\CampusEvents
+dotnet ef database update --project src\CampusEvents --startup-project src\CampusEvents -- --environment Development
+```
+
+(A full SQL Server instance works too, e.g. `Server=.;Database=CampusEventsDb;Trusted_Connection=True;TrustServerCertificate=True`.)
+
+Tests create and drop their own GUID-named databases. They default to `(localdb)\MSSQLLocalDB`; to use another server set `CEMS_TEST_SQLSERVER` to a **master** connection string, e.g.
+
+```cmd
+set "CEMS_TEST_SQLSERVER=Server=.;Database=master;Integrated Security=True;TrustServerCertificate=True"
+```
