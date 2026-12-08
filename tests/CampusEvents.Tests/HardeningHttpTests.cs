@@ -223,6 +223,42 @@ public class HardeningHttpTests
 		Assert.DoesNotContain($"/Events/Details/{eventId}\"", catalog);
 	}
 
+	[Theory]
+	[InlineData(EventStatus.Draft)]
+	[InlineData(EventStatus.Cancelled)]
+	public async Task ForeignOrganizer_NonPublishedEventRequests_Return404WithoutDisclosingDetails(EventStatus status)
+	{
+		await using var database = await IsolatedSqlServerDatabase.CreateAsync();
+		using var host = CreateHost(database, FixedClock());
+		var accounts = await AccountsAsync(host);
+		var eventId = await EventAsync(database, accounts.OwnerId, status);
+		using var browser = Browser(host);
+		await SignInAsync(browser, OtherEmail); // Organizer-only, not the owner.
+
+		var paths = new List<string> { $"/Events/Edit/{eventId}", $"/Events/Registrations/{eventId}" };
+		if (status == EventStatus.Draft)
+		{
+			paths.Add($"/Events/Details/{eventId}");  // Draft is never public.
+			paths.Add($"/Events/Delete/{eventId}");
+		}
+		foreach (var path in paths)
+		{
+			var response = await browser.GetAsync(path);
+			Assert.True(response.StatusCode == HttpStatusCode.NotFound, $"{path} returned {(int)response.StatusCode}");
+			var html = await response.Content.ReadAsStringAsync();
+			Assert.DoesNotContain("Lock Coordination Seminar", html);
+			Assert.DoesNotContain("Fictional test Event", html);
+			Assert.DoesNotContain("Library Room 7", html);
+			Assert.DoesNotContain(accounts.OwnerId, html);
+		}
+
+		// The owner still reaches the same Event, so the 404 is the owner predicate, not a missing row.
+		using var owner = Browser(host);
+		await SignInAsync(owner, OwnerEmail);
+		var own = await owner.GetAsync($"/Events/Registrations/{eventId}");
+		Assert.Equal(HttpStatusCode.OK, own.StatusCode);
+	}
+
 	// ---------------------------------------------------------------- account request budget
 
 	[Fact]

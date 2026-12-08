@@ -2,16 +2,53 @@
 
 CEMS is a server-rendered ASP.NET Core MVC/Razor application (Course Project #1). It uses ASP.NET Core Identity, EF Core with SQL Server, project-owned CSS, and an xUnit test project.
 
+## Live deployment
+
+| Item | Value |
+| --- | --- |
+| **Deployment URL** | **Not deployed yet.** After the Azure steps, replace this with `https://<app-name>.azurewebsites.net` |
+| Latest CI run | [GitHub Actions: CEMS Azure Deploy](https://github.com/br0skiiiii1130/CampusEvents/actions/workflows/cems-deploy-azure.yml) |
+| Requirements traceability | [`RTM.MD`](RTM.MD) |
+
+## Clone, restore, build and test
+
+Prerequisites: .NET 10 SDK, and SQL Server LocalDB (installed with Visual Studio's "ASP.NET and web development" workload, or as SQL Server Express LocalDB).
+
+```cmd
+git clone https://github.com/br0skiiiii1130/CampusEvents.git
+cd CampusEvents
+dotnet restore
+dotnet build --no-restore
+dotnet test --no-build
+```
+
+The tests need no configuration. Each test creates and drops its own disposable `(localdb)\MSSQLLocalDB` database from the real EF Core migrations. On a machine without LocalDB, set `CEMS_TEST_SQLSERVER` to a **master** connection string on another SQL Server instance (see Automated tests below).
+
+## Deploy (summary)
+
+1. **Provision (once).** Do this by hand, following [`docs/Human-Deployment-Checklist.md`](docs/Human-Deployment-Checklist.md) §1–6:
+   - an Azure resource group;
+   - a free-offer Azure SQL `cemsdb`;
+   - the reviewed migration, applied by the SQL admin;
+   - the `cems_runtime` user;
+   - a Windows F1 Web App with its `Production` settings;
+   - Deployment Center OIDC and the `AZURE_WEBAPP_NAME` variable.
+2. **Release.** Push or merge to `main`. **CEMS Azure Deploy** runs CI first (build plus SQL tests), then deploys exactly that ZIP after checking its SHA-256, and smoke-tests `/Events`. You can also start it with **Actions → CEMS Azure Deploy → Run workflow**.
+3. **First Administrator (once).** Run `scripts/Bootstrap-Administrator.ps1` (checklist §7).
+4. **Verify** on the deployed URL with checklist §8, then record the evidence in `RTM.MD`.
+
 ## Repository layout
 
 - `CampusEvents.slnx`: solution file
 - `src/CampusEvents/`: MVC application
 - `tests/CampusEvents.Tests/`: relational (SQL Server) and authenticated HTTP tests
-- `docs/Project1-Traceability.md`: requirements and acceptance record
+- `RTM.MD`: completed SRS requirements traceability matrix (one row per SRS ID)
+- `docs/Project1-Traceability.md`: dated lesson-by-lesson evidence history
 - `docs/Production-Readiness.md`: operational controls, configuration inventory, privileges, data inventory
 - `docs/Operations-SOP.md`: deployment SOP and Release record
 - `docs/Recovery-and-Incident-Response.md`: outage/restore runbook and security incident playbook
 - `.github/workflows/cems-ci.yml`: CI quality gate and Release package
+- `docs/Video-Walkthrough-Outline.md`: demo and code-walkthrough outline with code locations
 - `docs/lessons/`: course lessons and the SRS
 
 ## Prerequisites (versions observed 2026-12-08)
