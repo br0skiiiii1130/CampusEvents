@@ -55,3 +55,16 @@ Tests create and drop their own GUID-named databases. They default to `(localdb)
 ```cmd
 set "CEMS_TEST_SQLSERVER=Server=.;Database=master;Integrated Security=True;TrustServerCertificate=True"
 ```
+
+## Classroom accounts (Lesson 4+, Development only)
+
+Development seeding needs two accounts in User Secrets (never commit these):
+
+```cmd
+dotnet user-secrets set "SeedAccounts:Administrator:Email" "admin@campus.local" --project src\CampusEvents
+dotnet user-secrets set "SeedAccounts:Administrator:Password" "<strong password>" --project src\CampusEvents
+dotnet user-secrets set "SeedAccounts:Organizer:Email" "organizer@campus.local" --project src\CampusEvents
+dotnet user-secrets set "SeedAccounts:Organizer:Password" "<different strong password>" --project src\CampusEvents
+```
+
+Passwords need 8+ characters with a digit, a lowercase and an uppercase letter.

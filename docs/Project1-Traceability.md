@@ -30,3 +30,20 @@ Source of requirements: `docs/lessons/Lesson 00 - Project 1 - Campus Events Mana
 | FR-SRH-009 | `EventSearchViewModel`, First/Previous/Next/Last links, 10/25/50 sizes, `BadRequest` view | Pagination (3), normalization (4), invalid-size (3), HTTP (3) cases passed; `/Events?pageSize=7` → 400 | VERIFIED | |
 | NFR-PER-002 | `CountAsync` + `Skip/Take` before materialization | Code review of composed query | IMPLEMENTED—UNVERIFIED | Inspect SQL log for `OFFSET … FETCH` |
 | Test run | 22 discovered / 22 passed / 0 failed / 0 skipped | `dotnet test` | — | |
+
+## Lesson 4 — Identity, authentication, roles (observed 2026-12-08)
+
+| Requirement / Reference | Implementation / Artifact | Verification / Evidence | Status | Notes |
+| --- | --- | --- | --- | --- |
+| UC-002 / FR-ACC-001 | `AccountController.Register`, `RegisterViewModel` | `DuplicateRegistration_IsRejectedWithoutCreatingSecondAccount` passed | VERIFIED | |
+| FR-ACC-002 | Identity `RequireUniqueEmail` | same test | VERIFIED | |
+| FR-ACC-003 | `AccountController.Login` | `AuthenticatedParticipant_WithIdentityCookie_CanAccessParticipantPage` passed | VERIFIED | |
+| FR-ACC-004 | Generic `Invalid login attempt.` | `UnknownEmail_AndWrongPassword_ShowSameGenericLoginError` passed | VERIFIED | |
+| FR-ACC-005 / NFR-SEC-003 | `[Authorize]` POST Logout with antiforgery | `Logout_RejectsMissingToken_ThenEndsSignedInSession` passed | VERIFIED | |
+| FR-ACC-006 | `[Authorize]` on `ParticipantController` | `Anonymous_ParticipantRequest_RedirectsToLoginWithLocalReturnUrl` passed | PARTIAL | Registration/organizer/admin operations come later |
+| FR-ACC-007 | `Url.IsLocalUrl` return handling | `ExternalReturnUrl_FallsBackToLocalEventsPage` passed | VERIFIED | |
+| BR-AUT-001 / BR-AUT-004 | Role-protected endpoints | `AuthenticatedParticipant_RoleProtectedProbe_IsDenied`, `OrganizerRole_AllowsTestOnlyProtectedEndpoint` passed | PARTIAL | |
+| NFR-SEC-002 | ASP.NET Core Identity password hashing | Code review | VERIFIED | |
+| NFR-SEC-004 | Seed credentials in User Secrets only | `git grep` shows no passwords | VERIFIED | |
+| Migration safety | `AddIdentityAuthentication` | Events `Id/OrganizerId` identical before/after update; `seed-organizer-001` retained with Organizer role | VERIFIED | |
+| Test run | 30 / 30 passed | `dotnet test` | — | |
