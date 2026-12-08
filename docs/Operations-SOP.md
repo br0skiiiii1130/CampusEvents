@@ -72,7 +72,7 @@ A failing test stops the job before the Release artifact is published.
 | Release commit | Head of branch `lesson-10` / `main` ("Lesson 10" commit). Fill in the SHA from the CEMS Azure Deploy run. |
 | Local test result | 2026-12-08: see `Project1-Traceability.md`, Lesson 10 |
 | Migration artifacts | `artifacts/cems-idempotent.sql` (4 migrations, ending `20261208045009_EnforceCategoryNameUniqueness`) and the `cems-migrate` bundle. Generated locally; digests are recorded at release time by `New-MigrationArtifacts.ps1`. |
-| CI run URL / Release ZIP SHA-256 | **Pending:** first GitHub Actions run |
+| CI run URL / Release ZIP SHA-256 | First CI run: https://github.com/br0skiiiii1130/CampusEvents/actions/runs/47999053376 (commit `f3c2b16`, success). The SHA-256 is in that run's job summary. Copy it here for the release you deploy. |
 | Deploy run URL / live URL | **Pending:** Azure resources not yet created (human step) |
 | Schema version on Azure SQL | **Pending** |
 | Go / no-go | **NO-GO** until checklist steps 1–7 are complete and the go/no-go list above is ticked |

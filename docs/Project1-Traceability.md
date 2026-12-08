@@ -295,5 +295,5 @@ The full register is in [`Production-Readiness.md`](Production-Readiness.md).
 
 | Workflow | Run / commit | Observed result |
 | --- | --- | --- |
-| CEMS Azure Deploy (push to `main`) → `ci` job | Recorded after push | Pending |
-| CEMS Azure Deploy → `deploy` job | — | Expected **skipped** until `AZURE_WEBAPP_NAME` is configured (repository guard) |
+| CEMS Azure Deploy (push to `main`) → `ci / build-test-publish` | [run 47999053376](https://github.com/br0skiiiii1130/CampusEvents/actions/runs/47999053376), commit `f3c2b16` | **success** on `windows-2025`: .NET 10 SDK installed, LocalDB started, Release build, real SQL Server tests passed, TRX uploaded, publish, ZIP + SHA-256 uploaded (`cems-release-f3c2b16…`). The ZIP digest is shown in the run's job summary. |
+| CEMS Azure Deploy → `deploy` | same run | **skipped**, as designed (no `AZURE_WEBAPP_NAME` yet; no Azure resources) |
