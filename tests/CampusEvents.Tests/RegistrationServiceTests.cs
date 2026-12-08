@@ -53,6 +53,18 @@ public class RegistrationServiceTests
 	}
 
 	[Fact]
+	public async Task CancelledEvent_IsUnavailable()
+	{
+		await using var database = await IsolatedSqlServerDatabase.CreateAsync();
+		var clock = FixedClock();
+		var (eventId, userA, _) = await ScenarioAsync(database, EventStatus.Cancelled, 2, clock);
+		await using var db = database.CreateContext();
+		var result = await new RegistrationService(db, clock).TryRegisterAsync(userA, eventId);
+		Assert.Equal(RegistrationAttemptStatus.Unavailable, result);
+		Assert.Equal(0, await db.Registrations.CountAsync());
+	}
+
+	[Fact]
 	public async Task SameUser_CannotRegisterTwice()
 	{
 		await using var database = await IsolatedSqlServerDatabase.CreateAsync();

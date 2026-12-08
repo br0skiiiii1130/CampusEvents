@@ -1,0 +1,60 @@
+# CEMS — Deployment standard operating procedure (SOP)
+
+This SOP covers a **repeated, approved** release of CEMS. Lesson 10 adds the Azure-specific steps; see `docs/Human-Deployment-Checklist.md` once it exists. Keep secret values out of this file and out of the change record.
+
+## Stages
+
+| Stage | Operator action | Required handoff information |
+| --- | --- | --- |
+| Approve | Confirm the change owner, reviewer, target environment and deployment window. Confirm the CI run on `main` is green. | Approval, release commit SHA, CI run URL, artifact SHA-256 |
+| Preflight | Confirm the SQL target identity (server and database names, not credentials). Check the current migration state with `dotnet ef migrations list` against a script, never from the web app. Confirm the protected App Service settings exist, the runtime principal is least-privilege, and a recovery point exists (automatic backups, or an on-demand export). | Configuration/privilege references, backup timestamp, recovery owner |
+| Change | Apply the reviewed **idempotent** migration script with the *migration* identity, run by a human operator outside the web app. Then promote the approved Release artifact (the ZIP whose SHA-256 matches the CI summary). | Ordered steps, command/environment, change record |
+| Verify | Check startup. `GET /Events` returns 200. Sign in as Participant, Organizer and Administrator and walk their workflows. Check that role permissions are refused where expected and that records persist after a refresh. | Smoke-test outcomes, schema version (`__EFMigrationsHistory`), correlation IDs |
+| Respond | If promotion fails, choose to redeploy the previous artifact, recover the database, or escalate. A binary rollback restores code only, never rows removed by a destructive migration. | Trigger, responsible operator, preserved evidence, communications |
+
+## Building and identifying a Release locally
+
+From the solution root:
+
+```cmd
+dotnet publish .\src\CampusEvents\CampusEvents.csproj -c Release -o .\artifacts\CampusEvents-Release
+tar -cf .\artifacts\CampusEvents-Release.tar -C .\artifacts\CampusEvents-Release .
+certutil -hashfile .\artifacts\CampusEvents-Release.tar SHA256
+```
+
+`artifacts/`, `*.zip` and `*.tar` are ignored by Git. Never commit a package.
+
+## CI-produced Release (preferred)
+
+The workflow is `.github/workflows/cems-ci.yml`. It runs on pull requests to `main`, on manual dispatch, and as a reusable workflow. It:
+
+1. restores the packages;
+2. builds in Release;
+3. runs the full SQL Server LocalDB test suite and uploads TRX results;
+4. publishes the app;
+5. zips the output to `cems-release.zip` and writes its SHA-256 to the job summary;
+6. uploads the ZIP as artifact `cems-release-<commit sha>`.
+
+A failing test stops the job before the Release artifact is published.
+
+## Release record
+
+| Field | Value |
+| --- | --- |
+| Source commit | *record at release* |
+| CI run URL | *pending — first GitHub Actions run* |
+| Test counts (discovered / passed / failed / skipped) | Local, 2026-12-08: see `Project1-Traceability.md`, Lesson 9 |
+| Release ZIP SHA-256 | *pending — copied from the CI job summary* |
+| Approver / operator | *named at release time* |
+| Go / no-go decision | *pending* |
+
+## Go / no-go checklist
+
+- [ ] CI is green on the release commit; the TRX shows 0 failed tests.
+- [ ] The artifact SHA-256 matches the CI summary.
+- [ ] The runtime and migration SQL identities are distinct; the runtime identity is not `db_owner` or `sa`.
+- [ ] Secrets exist only in App Service settings; no Development seed credentials are on the host.
+- [ ] HTTPS-only is enabled; the cookie is `Secure`/`HttpOnly`; there is a plan for the Data Protection key ring.
+- [ ] The SQL firewall allows only the operator client IP and the Web App outbound IPs.
+- [ ] The backup or recovery point is confirmed and the recovery owner is named.
+- [ ] Every open control in `Production-Readiness.md` has an owner and a planned resolution.

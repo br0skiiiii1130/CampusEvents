@@ -1,5 +1,6 @@
 using CampusEvents.Models;
 using CampusEvents.Security;
+using CampusEvents.Services;
 using CampusEvents.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -12,10 +13,22 @@ namespace CampusEvents.Controllers;
 public class AdminUsersController : Controller
 {
 	private readonly UserManager<ApplicationUser> _userManager;
+	private readonly ILogger<AdminUsersController> _logger;
+	private readonly TimeProvider _timeProvider;
 
-	public AdminUsersController(UserManager<ApplicationUser> userManager)
+	public AdminUsersController(UserManager<ApplicationUser> userManager, ILogger<AdminUsersController> logger,
+		TimeProvider timeProvider)
 	{
 		_userManager = userManager;
+		_logger = logger;
+		_timeProvider = timeProvider;
+	}
+
+	private void LogSecurityAction(string action, string targetId, string outcome)
+	{
+		// The actor is the server-resolved principal, never a value from the form body.
+		SecurityEventLog.Write(_logger, _timeProvider, LogLevel.Information,
+			action, _userManager.GetUserId(User), "User", targetId, outcome, HttpContext.TraceIdentifier);
 	}
 
 	[HttpGet]
@@ -44,6 +57,7 @@ public class AdminUsersController : Controller
 
 		if (user is null)
 		{
+			LogSecurityAction("OrganizerGrant", id, "DeniedNotFound");
 			return NotFound();
 		}
 
@@ -58,10 +72,13 @@ public class AdminUsersController : Controller
 
 		if (!result.Succeeded)
 		{
+			LogSecurityAction("OrganizerGrant", user.Id, "Failed");
 			TempData["ErrorMessage"] = "Organizer access could not be granted.";
 
 			return RedirectToAction(nameof(Index));
 		}
+
+		LogSecurityAction("OrganizerGrant", user.Id, "Succeeded");
 
 		TempData["StatusMessage"] = $"Organizer access was granted to {user.DisplayName}.";
 
@@ -76,6 +93,7 @@ public class AdminUsersController : Controller
 
 		if (user is null)
 		{
+			LogSecurityAction("OrganizerRemove", id, "DeniedNotFound");
 			return NotFound();
 		}
 
@@ -90,10 +108,13 @@ public class AdminUsersController : Controller
 
 		if (!result.Succeeded)
 		{
+			LogSecurityAction("OrganizerRemove", user.Id, "Failed");
 			TempData["ErrorMessage"] = "Organizer access could not be removed.";
 
 			return RedirectToAction(nameof(Index));
 		}
+
+		LogSecurityAction("OrganizerRemove", user.Id, "Succeeded");
 
 		TempData["StatusMessage"] = $"Organizer access was removed from {user.DisplayName}.";
 

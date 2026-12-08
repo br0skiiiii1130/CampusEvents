@@ -1,64 +1,38 @@
 # Campus Events Management System (CEMS)
 
-Course Project #1 — server-rendered ASP.NET Core MVC application.
+CEMS is a server-rendered ASP.NET Core MVC/Razor application (Course Project #1). It uses ASP.NET Core Identity, EF Core with SQL Server, project-owned CSS, and an xUnit test project.
 
-## Prerequisites
+## Repository layout
 
-- .NET 10.x SDK
+- `CampusEvents.slnx`: solution file
+- `src/CampusEvents/`: MVC application
+- `tests/CampusEvents.Tests/`: relational (SQL Server) and authenticated HTTP tests
+- `docs/Project1-Traceability.md`: requirements and acceptance record
+- `docs/Production-Readiness.md`: operational controls, configuration inventory, privileges, data inventory
+- `docs/Operations-SOP.md`: deployment SOP and Release record
+- `docs/Recovery-and-Incident-Response.md`: outage/restore runbook and security incident playbook
+- `.github/workflows/cems-ci.yml`: CI quality gate and Release package
+- `docs/lessons/`: course lessons and the SRS
 
-## Run from the solution folder
+## Prerequisites (versions observed 2026-12-08)
 
-```cmd
-dotnet build
-dotnet test
-dotnet run --project src/CampusEvents
-```
+- .NET SDK 10.0.404 (`dotnet --info`); `TargetFramework` **net10.0**
+- EF Core and Identity packages **10.0.15**; `dotnet-ef` 10.0.15, pinned in `dotnet-tools.json` (restore it with `dotnet tool restore`)
+- SQL Server LocalDB (the default) or any SQL Server instance; the author used the SQL Server 2025 default instance
+- A current desktop browser. Edge and Chrome are the two browsers to record under NFR-COM-001.
 
-If you want to use HTTPS run:
+## Development configuration
 
-```cmd
-dotnet dev-certs https --trust
-```
-
-once, from then on only this:
-
-```cmd
-dotnet run --project src/CampusEvents --launch-profile https
-```
-
-If dependency restore reports a vulnerability, inspect the package advisory. Update the affected direct dependency to a compatible patched version, then rebuild and retest.
-
-```cmd
-dotnet package update --vulnerable --project src/CampusEvents
-```
-
-Open the URL printed by the application and select Events.
-
-## Current scope
-
-The application serves Home, Privacy, and Events pages through MVC, with shared navigation, project-owned CSS, and a controller-provided event title. It also includes an xUnit test project.
-
-## Database (Lesson 2+)
-
-CEMS uses SQL Server through EF Core. The connection string is **not** committed; set it with User Secrets:
+The connection string is **not** committed. Set it with User Secrets from the solution root:
 
 ```cmd
 dotnet tool restore
 dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=(localdb)\MSSQLLocalDB;Database=CampusEventsDb;Trusted_Connection=True" --project src\CampusEvents
-dotnet ef database update --project src\CampusEvents --startup-project src\CampusEvents -- --environment Development
 ```
 
 (A full SQL Server instance works too, e.g. `Server=.;Database=CampusEventsDb;Trusted_Connection=True;TrustServerCertificate=True`.)
 
-Tests create and drop their own GUID-named databases. They default to `(localdb)\MSSQLLocalDB`; to use another server set `CEMS_TEST_SQLSERVER` to a **master** connection string, e.g.
-
-```cmd
-set "CEMS_TEST_SQLSERVER=Server=.;Database=master;Integrated Security=True;TrustServerCertificate=True"
-```
-
-## Classroom accounts (Lesson 4+, Development only)
-
-Development seeding needs two accounts in User Secrets (never commit these):
+Development seeding needs two classroom accounts in User Secrets. Never commit them:
 
 ```cmd
 dotnet user-secrets set "SeedAccounts:Administrator:Email" "admin@campus.local" --project src\CampusEvents
@@ -67,4 +41,70 @@ dotnet user-secrets set "SeedAccounts:Organizer:Email" "organizer@campus.local" 
 dotnet user-secrets set "SeedAccounts:Organizer:Password" "<different strong password>" --project src\CampusEvents
 ```
 
-Passwords need 8+ characters with a digit, a lowercase and an uppercase letter.
+Passwords need 8+ characters with a digit, a lowercase and an uppercase letter. Seeding runs **only** in the Development environment.
+
+## Database and application
+
+From the solution root:
+
+```cmd
+dotnet ef migrations list --project src\CampusEvents
+dotnet ef database update --project src\CampusEvents --startup-project src\CampusEvents -- --environment Development
+dotnet run --project src\CampusEvents --launch-profile https
+```
+
+Run `dotnet dev-certs https --trust` once if the HTTPS certificate is not trusted. Open the printed URL and select **Events**.
+
+Safe migration prerequisites:
+
+- Apply migrations only to a database you own.
+- Never point a migration at a shared or production database from a developer machine.
+- Never use `EnsureCreated`, and never drop and recreate a database as a shortcut.
+- Production migrations follow `docs/Operations-SOP.md` and are run by a human operator, never by the web app at startup.
+
+## Automated tests
+
+From the solution root:
+
+```cmd
+dotnet test .\tests\CampusEvents.Tests\CampusEvents.Tests.csproj
+```
+
+Each test creates and drops its own GUID-named database from the real migrations. Tests default to `(localdb)\MSSQLLocalDB`. To use another server, set `CEMS_TEST_SQLSERVER` to a **master** connection string. Never point it at an application database.
+
+```cmd
+set "CEMS_TEST_SQLSERVER=Server=.;Database=master;Integrated Security=True;TrustServerCertificate=True"
+```
+
+There are two final-seat verification procedures:
+
+- **Automated.** `CompetingRequests_ForLastSeat_OnlyOnePersists` and `LockedWriters_WaitForEventRowLock_AndDecideFromCommittedState`. The second test holds the Event row lock, observes the blocked request in `sys.dm_exec_requests`, then releases it.
+- **Manual (Lesson 7).** A controlled SQL Server lock-gate exercise in an isolated database only.
+
+## Roles, error handling, and quality checks
+
+- **Roles.**
+  - Anyone who registers an account is a Participant.
+  - The Administrator grants Organizer access on `/AdminUsers`.
+  - Classroom Organizer and Administrator accounts are seeded in Development.
+- **Server-side protection.** Every protected action enforces server authorization and anti-forgery validation. Nothing destructive happens on a GET.
+- **Account-form limits.** Login and Register POSTs share a fixed-window budget: 5 per minute per path and address, returning HTTP 429 when exceeded. Five failed passwords lock an account for 5 minutes.
+- **Errors.** Unexpected non-Development failures render the generic shared Error page (HTTP 500) with a reference ID only.
+- **Time zone.** Optional setting `Application:TimeZoneId`. It is validated at startup, and an unknown zone stops the app. It sets the zone used for all start-time decisions. No zone has been approved yet (BLOCKED—POLICY UNDECIDED), so by default the host zone is used.
+- **Further checks.** Browser, accessibility, security, concurrency and performance checks are tracked in `docs/Project1-Traceability.md` and `docs/Production-Readiness.md`.
+
+If a dependency audit reports a vulnerability, inspect the advisory. Update the affected direct dependency to a compatible patched version, then rebuild and retest:
+
+```cmd
+dotnet list src\CampusEvents\CampusEvents.csproj package --vulnerable --include-transitive
+```
+
+## Release and deployment
+
+CI (`.github/workflows/cems-ci.yml`) builds in Release, runs the full SQL Server test suite, and publishes `cems-release.zip` with its SHA-256 in the job summary. To package locally:
+
+```cmd
+dotnet publish .\src\CampusEvents\CampusEvents.csproj -c Release -o .\artifacts\CampusEvents-Release
+```
+
+Record the source commit, artifact checksum, test results and required host settings in `docs/Operations-SOP.md` and `docs/Project1-Traceability.md`. Lesson 10 covers the approved host, schema migration, deployment and live verification.

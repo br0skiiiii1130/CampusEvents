@@ -480,3 +480,7 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# Lesson 9 release outputs (never commit packages or archives)
+*.zip
+*.tar

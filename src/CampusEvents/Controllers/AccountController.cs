@@ -1,8 +1,10 @@
 using CampusEvents.Models;
+using CampusEvents.Services;
 using CampusEvents.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace CampusEvents.Controllers;
 
@@ -10,11 +12,16 @@ public class AccountController : Controller
 {
 	private readonly UserManager<ApplicationUser> _userManager;
 	private readonly SignInManager<ApplicationUser> _signInManager;
+	private readonly ILogger<AccountController> _logger;
+	private readonly TimeProvider _timeProvider;
 
-	public AccountController(UserManager<ApplicationUser> userManager, SignInManager<ApplicationUser> signInManager)
+	public AccountController(UserManager<ApplicationUser> userManager, SignInManager<ApplicationUser> signInManager,
+		ILogger<AccountController> logger, TimeProvider timeProvider)
 	{
 		_userManager = userManager;
 		_signInManager = signInManager;
+		_logger = logger;
+		_timeProvider = timeProvider;
 	}
 
 	[HttpGet]
@@ -26,6 +33,7 @@ public class AccountController : Controller
 
 	[HttpPost]
 	[AllowAnonymous]
+	[EnableRateLimiting("account-post")]
 	[ValidateAntiForgeryToken]
 	public async Task<IActionResult> Register(RegisterViewModel model)
 	{
@@ -69,6 +77,7 @@ public class AccountController : Controller
 
 	[HttpPost]
 	[AllowAnonymous]
+	[EnableRateLimiting("account-post")]
 	[ValidateAntiForgeryToken]
 	public async Task<IActionResult> Login(LoginViewModel model)
 	{
@@ -77,7 +86,8 @@ public class AccountController : Controller
 			return View(model);
 		}
 
-		var result = await _signInManager.PasswordSignInAsync(model.Email, model.Password, false, false);
+		// Lesson 9: failed passwords count toward the configured Identity lockout policy.
+		var result = await _signInManager.PasswordSignInAsync(model.Email, model.Password, false, lockoutOnFailure: true);
 
 		if (result.Succeeded)
 		{
@@ -89,7 +99,12 @@ public class AccountController : Controller
 			return RedirectToAction("Index", "Events");
 		}
 
-		ModelState.AddModelError(string.Empty, "Invalid login attempt.");
+		// The submitted email and password are never logged; one generic message avoids account enumeration.
+		SecurityEventLog.Write(_logger, _timeProvider, LogLevel.Warning,
+			"Login", null, "Account", "unresolved",
+			result.IsLockedOut ? "FailedLockedOut" : "Failed", HttpContext.TraceIdentifier);
+		ModelState.AddModelError(string.Empty,
+			"Invalid login attempt. Repeated failed attempts temporarily block sign-in.");
 
 		return View(model);
 	}
