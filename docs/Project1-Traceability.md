@@ -267,3 +267,33 @@ The full register is in [`Production-Readiness.md`](Production-Readiness.md).
 | `OPS-DATA` | Data/privacy owner | BLOCKED—POLICY UNDECIDED | Retention and access decision |
 | `OPS-SUPPLY` | Release maintainer | VERIFIED (2026-12-08) | Record CI digest |
 | `OPS-RECOVERY` | DBA/operations/security owner | NOT VERIFIED | Rehearsal or tabletop; approve RPO/RTO |
+
+## Lesson 10 — Cloud deployment, DevOps and midterm delivery (2026-12-08)
+
+### Evidence context
+
+- **Date:** 2026-12-08.
+- **Environment:** Windows 11; .NET SDK 10.0.404; SQL Server 2025 (tests).
+- **Azure:** no resources exist. Creating them is a human step (`docs/Human-Deployment-Checklist.md`), so every live check below is **NOT EXECUTED**.
+- **Deployment path selected:** hybrid. Manual artifacts are ready; the automated path is PARTIAL; the AI-assisted path is not executed.
+- **Local tests:** 129 discovered / 129 passed / 0 failed / 0 skipped (`dotnet test`, 7 m 12 s, 0 build warnings)
+
+### Requirement and acceptance records
+
+| Requirement / Reference | Implementation / Artifact | Verification / Evidence | Status | Notes |
+| --- | --- | --- | --- | --- |
+| AC-008 / NFR-REL-001 | Azure SQL free-offer DB (`infrastructure/main.bicep`); EF migrations applied by the operator | Live refresh, restart and redeploy persistence: NOT EXECUTED | PARTIAL | Checklist §8 |
+| AC-010 | `tests/CampusEvents.Tests`; `cems-ci.yml` runs them on `windows-2025` with LocalDB | Local: 129 discovered / 129 passed / 0 failed / 0 skipped (`dotnet test`, 7 m 12 s, 0 build warnings). GitHub CI run: recorded below once observed. | VERIFIED FOR LESSON SLICE (local) | |
+| AC-012 | `cems-deploy-azure.yml` (`needs: ci`, SHA-256 check, OIDC, `webapps-deploy@v3`, `/Events` smoke test); `cems-provision-azure.yml`; `main.bicep` | No Azure deployment has been demonstrated | **PENDING** | Stays pending until the live workflows are demonstrated (checklist §6–8) |
+| AC-013 | `README.md` (Lesson 10 artifact table), `Human-Deployment-Checklist.md`, `Deployment-Paths.md`, `Operations-SOP.md` | Doc review | IMPLEMENTED—UNVERIFIED | Reader walk-through pending |
+| UC-001–UC-008 (live) | Same code as Lesson 9 plus the Administrator bootstrap | Live checklist §8: NOT EXECUTED | PARTIAL | Local evidence in the Lesson 9 matrix |
+| UC-007 / FR-ADM-001 (production bootstrap) | `Data/AdministratorBootstrap.cs`, `--bootstrap-administrator`, `scripts/Bootstrap-Administrator.ps1` | `AdministratorBootstrapTests` (7 cases): first create, second refused, existing account promoted without a password change, missing config writes nothing (3), weak password rejected, no HTTP endpoint. CLI without credentials exits with code 2, web server not started. | VERIFIED FOR LESSON SLICE | Development seeding remains `IsDevelopment()`-only |
+| Migration separation | `scripts/New-MigrationArtifacts.ps1`, `scripts/Invoke-MigrationBundle.ps1`, `infrastructure/sql/create-runtime-user.sql` | 2026-12-08: idempotent script generated (4 migrations, 41 `IF NOT EXISTS` guards); self-contained win-x64 bundle built. Not applied to any Azure database. | IMPLEMENTED—UNVERIFIED (Azure) | No migration in the web app or the deploy job |
+| CI blocks release | `deploy` `needs: ci`; reproduction steps in checklist §9 | Failing-branch demonstration: NOT EXECUTED (needs a GitHub PR run) | IMPLEMENTED—UNVERIFIED | Do not merge the demo branch |
+
+### GitHub Actions observations
+
+| Workflow | Run / commit | Observed result |
+| --- | --- | --- |
+| CEMS Azure Deploy (push to `main`) → `ci` job | Recorded after push | Pending |
+| CEMS Azure Deploy → `deploy` job | — | Expected **skipped** until `AZURE_WEBAPP_NAME` is configured (repository guard) |

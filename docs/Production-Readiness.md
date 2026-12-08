@@ -126,3 +126,17 @@ The fixture zone is "Eastern Standard Time". It is a test fixture only, not an a
 | Participant information | Data/privacy owner | Section 5; security-event test | Access and retention policy undecided |
 | Database recovery | DBA/backup operator | `Recovery-and-Incident-Response.md` | RPO/RTO not approved; rehearsal not executed |
 | Incident response | Security/operations owner | Playbook in `Recovery-and-Incident-Response.md` | Escalation contacts to be named by the institution |
+
+## 9. Lesson 10 deployment controls (2026-12-08)
+
+| Control | Implementation | Status | Next action (owner) |
+| --- | --- | --- | --- |
+| CI gate before deploy | `cems-deploy-azure.yml`: `deploy` `needs: ci`; downloads that run's artifact; SHA-256 check | IMPLEMENTED—UNVERIFIED | First GitHub run; failing-branch demonstration (release maintainer) |
+| OIDC deployment identity | `azure/login@v3` with `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`; `id-token: write` only on `deploy` | IMPLEMENTED—UNVERIFIED | Deployment Center user-assigned identity scoped to the Web App (student operator) |
+| Free-tier cost guards | Bicep `F1`/`Free`, `useFreeLimit: true`, `AutoPause`; no paid add-ons | IMPLEMENTED—UNVERIFIED | Confirm "Free" in each Portal summary (student operator) |
+| SQL network | No firewall rules in IaC; checklist: client IP plus Web App outbound IPs only; never `0.0.0.0` or Allow Azure services | BLOCKED—HOST NOT SPECIFIED | Checklist §3 |
+| Runtime vs migration principals | `create-runtime-user.sql` (reader + writer only); migration by the SQL admin from the operator machine; none in the app or deploy job | IMPLEMENTED—UNVERIFIED | Checklist §4 |
+| First Administrator | `--bootstrap-administrator` console mode (`AdministratorBootstrap`); refuses once an Administrator exists; no HTTP endpoint; Development seeding stays Development-only | VERIFIED (local: 7 tests; CLI exit code 2 without credentials) | Run on Azure (checklist §7) |
+| Key ring after restart | App Service persists keys for a single F1 instance | NOT VERIFIED | Restart check on the host (checklist §8) |
+| Live acceptance (AC-012) | — | **PENDING** | Checklist §8 |
+

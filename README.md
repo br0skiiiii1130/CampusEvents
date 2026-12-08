@@ -99,12 +99,30 @@ If a dependency audit reports a vulnerability, inspect the advisory. Update the 
 dotnet list src\CampusEvents\CampusEvents.csproj package --vulnerable --include-transitive
 ```
 
-## Release and deployment
+## Release and deployment (Lesson 10: Azure App Service + Azure SQL)
 
-CI (`.github/workflows/cems-ci.yml`) builds in Release, runs the full SQL Server test suite, and publishes `cems-release.zip` with its SHA-256 in the job summary. To package locally:
+| Artifact | Purpose |
+| --- | --- |
+| `.github/workflows/cems-ci.yml` | Reusable quality gate. Runs on PRs to `main`, on manual dispatch, or when called. Builds, runs the LocalDB tests, uploads the TRX, then produces `cems-release.zip` and `cems-release.sha256`. |
+| `.github/workflows/cems-deploy-azure.yml` | Runs on push to `main`. Calls `ci` first (`needs: ci`), verifies the ZIP SHA-256, signs in with OIDC (no client secret or publish profile), deploys to the Windows Web App, and smoke-tests `/Events`. |
+| `.github/workflows/cems-provision-azure.yml` | Manual dispatch only, in the protected `infrastructure` environment. Runs Bicep validate and what-if, and applies only when `apply` is true. |
+| `infrastructure/main.bicep` | Windows **F1 Free** plan; HTTPS-only Web App (TLS 1.2, FTPS off); SQL logical server; **free-offer** serverless DB (`useFreeLimit`, AutoPause). It contains no firewall rules and has no secret outputs. |
+| `infrastructure/sql/create-runtime-user.sql` | Template for the contained `cems_runtime` user: `db_datareader` and `db_datawriter` only |
+| `scripts/New-MigrationArtifacts.ps1` | Writes the idempotent EF script, the migration bundle and their SHA-256 values to `artifacts/`. It never connects to a database. |
+| `scripts/Invoke-MigrationBundle.ps1` | Operator-run. Checks the bundle digest, then reads the migration connection from a hidden prompt. |
+| `scripts/Bootstrap-Administrator.ps1` | Operator-run. Creates the **first** Administrator through the app's console-only `--bootstrap-administrator` mode. It refuses if an Administrator already exists. |
+
+Migrations are **never** run by the web app at startup or by the deploy job. A human operator applies the reviewed script as the SQL administrator.
+
+Further reading:
+
+- `docs/Human-Deployment-Checklist.md`: the ordered Azure steps you perform yourself.
+- `docs/Deployment-Paths.md`: the manual, hybrid, automated and AI-assisted paths.
+- `docs/Lesson10-Exercises.md`: answers to the Lesson 10 exercises.
+- `docs/Operations-SOP.md`: the release record.
+
+To package a release locally:
 
 ```cmd
 dotnet publish .\src\CampusEvents\CampusEvents.csproj -c Release -o .\artifacts\CampusEvents-Release
 ```
-
-Record the source commit, artifact checksum, test results and required host settings in `docs/Operations-SOP.md` and `docs/Project1-Traceability.md`. Lesson 10 covers the approved host, schema migration, deployment and live verification.

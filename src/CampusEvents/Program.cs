@@ -112,6 +112,16 @@ var app = builder.Build();
 // Resolve the clock once so an invalid configured time zone stops startup immediately.
 _ = app.Services.GetRequiredService<TimeProvider>();
 
+// Lesson 10: console-only first-Administrator bootstrap, started by an operator with
+// --bootstrap-administrator. The web server is never started in this mode and no HTTP
+// endpoint exists; the bootstrap refuses once any Administrator exists.
+if (args.Contains(AdministratorBootstrap.Argument, StringComparer.Ordinal))
+{
+	var outcome = await AdministratorBootstrap.RunAsync(app.Services, app.Configuration, app.Logger);
+	Environment.ExitCode = AdministratorBootstrap.ToExitCode(outcome);
+	return;
+}
+
 app.UseHttpLogging();
 
 if (!app.Environment.IsDevelopment())

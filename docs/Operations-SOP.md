@@ -1,6 +1,6 @@
 # CEMS — Deployment standard operating procedure (SOP)
 
-This SOP covers a **repeated, approved** release of CEMS. Lesson 10 adds the Azure-specific steps; see `docs/Human-Deployment-Checklist.md` once it exists. Keep secret values out of this file and out of the change record.
+This SOP covers a **repeated, approved** release of CEMS. The Azure-specific steps are in [`Human-Deployment-Checklist.md`](Human-Deployment-Checklist.md), and the four delivery paths are in [`Deployment-Paths.md`](Deployment-Paths.md). Keep secret values out of this file and out of the change record.
 
 ## Stages
 
@@ -58,3 +58,35 @@ A failing test stops the job before the Release artifact is published.
 - [ ] The SQL firewall allows only the operator client IP and the Web App outbound IPs.
 - [ ] The backup or recovery point is confirmed and the recovery owner is named.
 - [ ] Every open control in `Production-Readiness.md` has an owner and a planned resolution.
+
+## Lesson 10 — Azure delivery
+
+**Selected path: hybrid.** Provisioning is done in the Portal, migration by a human operator, and deployment by GitHub Actions after CI.
+
+- The manual path's artifacts are ready.
+- The automated path is **PARTIAL**: Bicep and the provisioning workflow exist, but firewall reconciliation and the protected migration job are still candidate steps.
+- The AI-assisted path is optional.
+
+| Field | Value |
+| --- | --- |
+| Release commit | Head of branch `lesson-10` / `main` ("Lesson 10" commit). Fill in the SHA from the CEMS Azure Deploy run. |
+| Local test result | 2026-12-08: see `Project1-Traceability.md`, Lesson 10 |
+| Migration artifacts | `artifacts/cems-idempotent.sql` (4 migrations, ending `20261208045009_EnforceCategoryNameUniqueness`) and the `cems-migrate` bundle. Generated locally; digests are recorded at release time by `New-MigrationArtifacts.ps1`. |
+| CI run URL / Release ZIP SHA-256 | **Pending:** first GitHub Actions run |
+| Deploy run URL / live URL | **Pending:** Azure resources not yet created (human step) |
+| Schema version on Azure SQL | **Pending** |
+| Go / no-go | **NO-GO** until checklist steps 1–7 are complete and the go/no-go list above is ticked |
+
+### Release order (hybrid)
+
+1. Merge to `main`. **CEMS Azure Deploy** then runs in this order:
+   1. the `ci` job (LocalDB tests, ZIP, SHA-256);
+   2. `deploy`, which downloads that run's ZIP, verifies its SHA-256, signs in with OIDC, deploys, and runs the `/Events` smoke test.
+2. If the commit contains a **new migration**: before merging, the operator generates and reviews the idempotent script and applies it as the SQL admin (checklist §4). Older code keeps working against an additively migrated schema.
+3. Record the run URLs, ZIP SHA-256, deployed commit and smoke result in the table above. Then do the live checklist (checklist §8).
+
+### Rollback
+
+- **Code:** re-run **CEMS Azure Deploy** for the previous good commit with `workflow_dispatch` on that commit, or manually deploy the previous run's ZIP after re-verifying its SHA-256.
+- **Data:** a code rollback never reverts schema or rows. Use `Recovery-and-Incident-Response.md` (point-in-time restore to a new database).
+
