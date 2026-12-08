@@ -58,3 +58,17 @@ Source of requirements: `docs/lessons/Lesson 00 - Project 1 - Campus Events Mana
 | FR-EVT-006 / BR-AUT-002 | Owner + Draft lookup on Edit GET/POST | R4 (3 cases), R5 passed | PARTIAL | Published edit added in Lesson 6 |
 | NFR-USA-002 / NFR-ACC-001 | Labeled form controls, ModelState redisplay | R3/R5 redisplay assertions | IMPLEMENTED—UNVERIFIED | Browser check pending |
 | Test run | 41 / 41 passed | `dotnet test` | — | Two Lesson 3 controller tests omitted by the Lesson 5 listing were restored |
+
+## Lesson 6 — Event lifecycle (observed 2026-12-08)
+
+| Requirement / Reference | Implementation / Artifact | Verification / Evidence | Status | Notes |
+| --- | --- | --- | --- | --- |
+| FR-EVT-007 / BR-EVT-002 | `EventsController.Publish` | `Publish_OwnedFutureDraft_UpdatesStateAndPublicDiscovery`, `Publish_RejectedStatesOrTimes_NeverWrite` (4) passed | VERIFIED | |
+| FR-EVT-008 | Published upcoming Event appears in `/Events` | same publish test | VERIFIED | |
+| FR-EVT-009 / BR-EVT-006 | `EventsController.Cancel` | `Cancel_RefusesIneligibleStateOrStart` (4) passed | VERIFIED | |
+| FR-EVT-010 / FR-SRH-008 / BR-EVT-007 / BR-EVT-010 | Cancelled retained; Details shows Cancelled; Edit refused | publish test (Details visible), `Edit_CancelledIsRefused` passed | VERIFIED | |
+| FR-EVT-011 / BR-EVT-008 | `Delete` GET confirmation + `DeleteConfirmed` POST | `Delete_ConfirmationGetIsSafe_AndPostDeletesDraft`, `Delete_RefusesPublishedCancelledAndForeign` (3) passed | PARTIAL | Registration check added in Lesson 7 |
+| FR-EVT-006 (Published edit) | Edit accepts owned Draft/Published | `Edit_Published_ValidAndInvalidChanges` passed | VERIFIED | |
+| BR-AUT-002 / BR-AUT-004 / NFR-SEC-001 / NFR-SEC-003 | Role + owner checks, antiforgery on every POST | `LifecyclePosts_RequireRoleAndAntiforgery` (4), `Lifecycle_ForeignOwnerCannotMutate` (2) passed | VERIFIED | |
+| NFR-USA-003 / NFR-USA-004 | Confirmation page; TempData feedback | Delete test; Manage feedback | IMPLEMENTED—UNVERIFIED | Browser check pending |
+| Test run | 61 / 61 passed | `dotnet test` | — | |
