@@ -72,3 +72,19 @@ Source of requirements: `docs/lessons/Lesson 00 - Project 1 - Campus Events Mana
 | BR-AUT-002 / BR-AUT-004 / NFR-SEC-001 / NFR-SEC-003 | Role + owner checks, antiforgery on every POST | `LifecyclePosts_RequireRoleAndAntiforgery` (4), `Lifecycle_ForeignOwnerCannotMutate` (2) passed | VERIFIED | |
 | NFR-USA-003 / NFR-USA-004 | Confirmation page; TempData feedback | Delete test; Manage feedback | IMPLEMENTED—UNVERIFIED | Browser check pending |
 | Test run | 61 / 61 passed | `dotnet test` | — | |
+
+## Lesson 7 — Registration, capacity, reliability (observed 2026-12-08)
+
+| Requirement / Reference | Implementation / Artifact | Verification / Evidence | Status | Notes |
+| --- | --- | --- | --- | --- |
+| UC-003 / FR-REG-001 / FR-REG-002 | `RegistrationsController.Register`, `RegistrationService` | `Register_ValidPost_PersistsAndConfirms` passed | VERIFIED | |
+| FR-REG-003 / BR-REG-002 | Unique index (UserId, EventId) + service Duplicate outcome | `SameUser_CannotRegisterTwice` passed | VERIFIED | |
+| FR-REG-004 / BR-REG-003 / NFR-REL-003 | `UPDLOCK, HOLDLOCK` Event-row lock in transaction | `CompetingRequests_ForLastSeat_OnlyOnePersists`, `RegisterAndCapacityEdit_*` passed | VERIFIED | Concurrency on SQL Server 2025 default instance |
+| FR-REG-005 / BR-REG-004 | Service eligibility (Published, not started) | `DraftEvent_IsUnavailable`, `Register_DraftPost_ExplainsUnavailability` passed | VERIFIED | |
+| UC-004 / FR-REG-006 | `RegistrationsController.Mine` | HTTP tests | VERIFIED | |
+| FR-REG-007 / FR-REG-008 / BR-REG-005 / BR-REG-006 | `RegistrationsController.Cancel` (own row, before start) | `OwnCancellation_DoesNotDeleteAnotherUsersRegistration` passed | VERIFIED | |
+| FR-SRH-004 | `EventDetailsViewModel` count + remaining capacity | `Register_ValidPost_PersistsAndConfirms`, Details view-model test passed | VERIFIED | |
+| BR-EVT-009 | Locked Edit POST capacity floor | `PublishedCapacity_BelowCurrentCount_IsRejected` passed | VERIFIED | |
+| BR-EVT-008 | Locked DeleteConfirmed refuses Drafts with registrations | `DraftDelete_WithRegistration_IsRefused` passed | VERIFIED | |
+| BR-REG-001 / FR-ACC-006 | `[Authorize]` RegistrationsController + antiforgery | `Register_RequiresAuthenticationAndAntiforgery` passed | VERIFIED | |
+| Test run | 74 / 74 passed | `dotnet test` | — | |

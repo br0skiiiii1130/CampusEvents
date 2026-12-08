@@ -48,7 +48,10 @@ public class CatalogExtensionTests
 			ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() }
 		};
 		var view = Assert.IsType<ViewResult>(await controller.Details(id));
-		var model = Assert.IsType<Event>(view.Model);
+		var details = Assert.IsType<CampusEvents.ViewModels.EventDetailsViewModel>(view.Model);
+		var model = details.EventItem;
+		Assert.Equal(0, details.CurrentRegistrationCount);
+		Assert.Equal(20, details.RemainingCapacity);
 		Assert.Equal(id, model.Id);
 		Assert.Equal("Career", model.Category.Name);
 		Assert.Equal("Career Office", model.Organizer.DisplayName);
