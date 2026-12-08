@@ -6,7 +6,8 @@ CEMS is a server-rendered ASP.NET Core MVC/Razor application (Course Project #1)
 
 | Item | Value |
 | --- | --- |
-| **Deployment URL** | **Not deployed yet.** After the Azure steps, replace this with `https://<app-name>.azurewebsites.net` |
+| **Deployment URL** | **<https://nicos-cems-eag7a2b2e0h9guht.westus-01.azurewebsites.net>**. Azure App Service F1 (West US) with Azure SQL free offer (France Central). Deployed by [CEMS Azure Deploy run 48041966826](https://github.com/br0skiiiii1130/CampusEvents/actions/runs/48041966826) from commit `d28a47e`. |
+| Note | The free database auto-pauses when idle. The first request after a pause can take about 30 s, or show the error page once, while it resumes. Open `/Events` once before a demo. |
 | Latest CI run | [GitHub Actions: CEMS Azure Deploy](https://github.com/br0skiiiii1130/CampusEvents/actions/workflows/cems-deploy-azure.yml) |
 | Requirements traceability | [`RTM.MD`](RTM.MD) |
 

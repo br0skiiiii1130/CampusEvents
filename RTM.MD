@@ -22,7 +22,7 @@
 | Database (tests) | SQL Server (LocalDB by default; SQL Server 2025 locally via `CEMS_TEST_SQLSERVER`). Each test uses its own GUID-named database built from the real migrations, then dropped. |
 | Local test result | 131 discovered / 131 passed / 0 failed / 0 skipped (`dotnet test`, 7 m 6 s, 0 build warnings, 2026-12-08) |
 | CI (GitHub Actions) | [CEMS Azure Deploy run 47999053376](https://github.com/br0skiiiii1130/CampusEvents/actions/runs/47999053376): `ci / build-test-publish` succeeded on `windows-2025` (LocalDB tests, Release ZIP + SHA-256). `deploy` was skipped because Azure is not configured yet. |
-| Live deployment | **Not yet demonstrated.** See `README.md` § Live deployment and `docs/Human-Deployment-Checklist.md`. |
+| Live deployment | <https://nicos-cems-eag7a2b2e0h9guht.westus-01.azurewebsites.net>, deployed 2026-12-08 by [run 48041966826](https://github.com/br0skiiiii1130/CampusEvents/actions/runs/48041966826): CI tests passed, then the ZIP SHA-256 was verified (`F25215AA91053573D8B4F5D6C21DC8A91DB73F6DA91B760F88C9E454B813E087`), then OIDC sign-in, deploy, and the `/Events` smoke test passed. Manual probe: `/`, `/Events`, `/Account/Login` and `/Account/Register` return 200; `/Admin` returns 302 to login; HTTP redirects to HTTPS with HSTS. The live UC-001–UC-008 walk-through is pending. |
 
 ## Matrix
 
@@ -132,11 +132,11 @@
 | AC-009 | Important validation, authentication, authorization, and business-rule failures produce co | Controlled refusals + generic 500 | Negative tests; `UnexpectedFault_…` | VERIFIED FOR LESSON SLICE |
 | AC-010 | Automated tests cover a representative set of critical business behaviors, including at le | `tests/CampusEvents.Tests` | 131 discovered / 131 passed / 0 failed / 0 skipped (`dotnet test`, 7 m 6 s, 0 build warnings, 2026-12-08) | VERIFIED FOR LESSON SLICE |
 | AC-011 | The application satisfies the required security, usability, accessibility, reliability, an | Combined NFRs | Automated parts observed; manual a11y/compat/perf pending | PARTIAL |
-| AC-012 | The application is deployed to an instructor-approved environment and its required end-to- | `cems-ci.yml`, `cems-deploy-azure.yml`, `main.bicep` | CI run 47999053376 succeeded (build, LocalDB tests, ZIP + SHA-256); live Azure deployment not yet demonstrated | PENDING |
+| AC-012 | The application is deployed to an instructor-approved environment and its required end-to- | `cems-ci.yml`, `cems-deploy-azure.yml`, `main.bicep` | CI run 47999053376 succeeded (build, LocalDB tests, ZIP + SHA-256); Deployed and smoke-tested on 2026-12-08 ([run 48041966826](https://github.com/br0skiiiii1130/CampusEvents/actions/runs/48041966826)); live UC-001–UC-008 walk-through and first-Administrator bootstrap pending | PARTIAL |
 | AC-013 | The repository includes concise setup documentation describing prerequisites, configuratio | `README.md` | Rewritten with actual versions and commands; reader walk-through pending | IMPLEMENTED—UNVERIFIED |
 
 ## Pending items (owner: student operator)
 
-- **AC-012, AC-008 and the live UC-001–UC-008 checks.** Deploy with `docs/Human-Deployment-Checklist.md` §1–7, then run §8 on the deployed URL and update the rows above.
+- **AC-012, AC-008 and the live UC-001–UC-008 checks.** Deployment §1–6 is done (see Evidence context). Remaining: §7 bootstrap the first Administrator, then run §8 on the deployed URL and update the rows above.
 - **NFR-ACC-002, NFR-COM-001, NFR-COM-002, NFR-PER-001.** Keyboard walk-through, two current browsers and two viewport widths, and the 500-Event / 2,000-Registration timing.
 - **Time-zone policy.** BLOCKED—POLICY UNDECIDED until a zone is approved (`docs/Production-Readiness.md` §6).
