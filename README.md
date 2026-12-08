@@ -23,7 +23,11 @@ dotnet build --no-restore
 dotnet test --no-build
 ```
 
-The tests need no configuration. Each test creates and drops its own disposable `(localdb)\MSSQLLocalDB` database from the real EF Core migrations. On a machine without LocalDB, set `CEMS_TEST_SQLSERVER` to a **master** connection string on another SQL Server instance (see Automated tests below).
+The tests need no configuration. Each test creates and drops its own disposable `(localdb)\MSSQLLocalDB` database from the real EF Core migrations. On a machine without LocalDB, set `CEMS_TEST_SQLSERVER` to a **master** connection string on another SQL Server instance (see Automated tests below). Without LocalDB and without this variable, `dotnet test` does not fail quickly: each test waits for its connection timeout, so the run appears to hang. For example, for a local default SQL Server instance in PowerShell, run this in the same window before `dotnet test`:
+
+```powershell
+$env:CEMS_TEST_SQLSERVER = "Server=.;Database=master;Integrated Security=True;TrustServerCertificate=True"
+```
 
 ## Deploy (summary)
 
