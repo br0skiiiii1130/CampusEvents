@@ -168,3 +168,4 @@ To package a release locally:
 ```cmd
 dotnet publish .\src\CampusEvents\CampusEvents.csproj -c Release -o .\artifacts\CampusEvents-Release
 ```
+<!-- demo video CI trigger -->
