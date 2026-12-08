@@ -19,3 +19,14 @@ Source of requirements: `docs/lessons/Lesson 00 - Project 1 - Campus Events Mana
 | BR-EVT-001 / 003 / 004 | `InitialCemsCatalog` check constraints and FKs | `SaveChanges_ZeroCapacity_IsRejectedBySqlServer` passed | VERIFIED | |
 | BR-CAT-002 | Restrict FK Event→Category | Migration inspection | IMPLEMENTED—UNVERIFIED | |
 | Dev seed | `DbInitializer` (Development only) | `SeedAsync_IsIdempotentWithEmptyAndPartialDevelopmentData` 3/3 passed | VERIFIED | |
+
+## Lesson 3 — Search, filtering, pagination (observed 2026-12-08)
+
+| Requirement / Reference | Implementation / Artifact | Verification / Evidence | Status | Notes |
+| --- | --- | --- | --- | --- |
+| FR-SRH-005 | `EventsController.Index` Title/Location `Contains` | `Index_SearchAndCategory_ReturnsOnlyMatchingPublicEvents` passed | VERIFIED | |
+| FR-SRH-006 | Category predicate | same test passed | VERIFIED | |
+| FR-SRH-007 | `Views/Events/Index.cshtml` empty state | `Index_NoPublicMatches_NormalizesPageAndReturnsEmptyState` passed | VERIFIED | |
+| FR-SRH-009 | `EventSearchViewModel`, First/Previous/Next/Last links, 10/25/50 sizes, `BadRequest` view | Pagination (3), normalization (4), invalid-size (3), HTTP (3) cases passed; `/Events?pageSize=7` → 400 | VERIFIED | |
+| NFR-PER-002 | `CountAsync` + `Skip/Take` before materialization | Code review of composed query | IMPLEMENTED—UNVERIFIED | Inspect SQL log for `OFFSET … FETCH` |
+| Test run | 22 discovered / 22 passed / 0 failed / 0 skipped | `dotnet test` | — | |
